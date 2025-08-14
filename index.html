@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SatWatch+ — satellites over you</title>
+  <meta name="theme-color" content="#0b1020"/>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css" />
+  <meta name="description" content="Track, predict, and AR-overlay satellites overhead. Works offline; PWA installable." />
+</head>
+<body>
+<header>
+  <h1>SatWatch<span class="plus">+</span></h1>
+  <p class="sub">GitHub build with AR camera fix, Switch Camera, working Predict, diagnostics + IP fallback.</p>
+  <div id="installHint" class="muted" hidden>Tip: use the browser’s “Install” option to add SatWatch+ to your home screen.</div>
+  <div id="geoError" class="warn" hidden></div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="track">Track</button>
+  <button class="tab" data-tab="ar">AR View</button>
+  <button class="tab" data-tab="passes">Passes</button>
+  <button class="tab" data-tab="favs">Favourites</button>
+  <button class="tab" data-tab="settings">Settings</button>
+</nav>
+
+<main>
+<section id="track" class="panel active">
+  <div class="controls">
+    <div class="row">
+      <button id="locBtn">Use my location</button>
+      <label>or set:</label>
+      <input id="lat" type="number" step="0.000001" placeholder="Latitude" />
+      <input id="lon" type="number" step="0.000001" placeholder="Longitude" />
+      <input id="alt" type="number" step="1" placeholder="Altitude (m)" value="50" />
+      <button id="applyPos">Apply</button>
+      <button id="diagBtn">Diagnostics</button>
+    </div>
+    <div class="row">
+      <label for="catalog">Catalogue:</label>
+      <select id="catalog">
+        <option value="visual">Visual sats (recommended)</option>
+        <option value="active">Active sats</option>
+        <option value="starlink">Starlink</option>
+        <option value="science">Science</option>
+        <option value="stations">Stations</option>
+        <option value="weather">Weather</option>
+      </select>
+      <input id="search" placeholder="Search name or NORAD ID…"/>
+      <button id="refreshTLE">Refresh TLEs</button>
+      <span id="tleStatus" class="muted"></span>
+    </div>
+    <div class="row">
+      <label>Update:</label>
+      <select id="rate">
+        <option value="1000">1s</option>
+        <option value="2000">2s</option>
+        <option value="5000" selected>5s</option>
+        <option value="10000">10s</option>
+      </select>
+      <label><input type="checkbox" id="nightOnly" checked /> Night (sun &le; −6°)</label>
+      <label><input type="checkbox" id="above20" checked /> Elevation ≥ 20°</label>
+      <button id="notifyBtn">Enable pass alerts</button>
+    </div>
+  </div>
+  <div class="observer">
+    <div>Observer: <span id="obsText">unknown</span> • Local time: <span id="timeText">—</span> • Sun alt: <span id="sunAlt">—</span></div>
+  </div>
+  <div class="tableWrap">
+    <table id="satTable">
+      <thead>
+        <tr>
+          <th>★</th>
+          <th>Name</th>
+          <th>Az (°)</th>
+          <th>El (°)</th>
+          <th>Range (km)</th>
+          <th>Rate (km/s)</th>
+          <th>Visible?</th>
+          <th>Next</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div id="empty" class="muted"></div>
+  </div>
+</section>
+
+<section id="ar" class="panel">
+  <div class="arWrap">
+    <video id="camera" autoplay playsinline muted></video>
+    <canvas id="overlay"></canvas>
+    <button id="startARBtn" class="arStart">Enable AR</button>
+    <button id="switchCam" class="arStart" style="top: calc(50% + 52px)">Switch camera</button>
+    <div id="arMsg" class="muted small"></div>
+  </div>
+</section>
+
+<section id="passes" class="panel">
+  <div class="passesControls">
+    <label for="hours">Look ahead:</label>
+    <select id="hours">
+      <option value="6">6 h</option>
+      <option value="12" selected>12 h</option>
+      <option value="24">24 h</option>
+      <option value="48">48 h</option>
+    </select>
+  </div>
+  <div id="passesList" class="list"></div>
+</section>
+
+<section id="favs" class="panel">
+  <p class="muted">Favourites are starred (★) items you’ve saved. Click a satellite to centre it in AR and list upcoming passes.</p>
+  <div id="favsList" class="list"></div>
+</section>
+
+<section id="settings" class="panel">
+  <h3>Settings</h3>
+  <label><input type="checkbox" id="twilightOk"/> Include civil twilight in visibility</label><br/>
+  <label><input type="checkbox" id="cacheTLE" checked/> Cache TLEs for offline use</label><br/>
+  <button id="installBtn">Install as app</button>
+  <button id="resetBtn">Reset all</button>
+  <p class="muted">Version <span id="ver"></span></p>
+</section>
+</main>
+
+<footer>
+  <p class="muted">Data: CelesTrak TLEs • Orbits: satellite.js • Sun: SunCalc • AR: device sensors • Works offline via Service Worker.</p>
+</footer>
+
+<script src="https://unpkg.com/satellite.js@5.0.0/dist/satellite.min.js"></script>
+<script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
